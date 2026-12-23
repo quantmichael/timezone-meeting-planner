@@ -541,8 +541,12 @@
       return { rows, transitions, startUtc, endUtc };
     }
 
+    function fmtMin(m) {
+      return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+    }
+
     function fmtMinRange(s, e) {
-      return `${pad(Math.floor(s / 60))}:${pad(s % 60)}~${pad(Math.floor(e / 60))}:${pad(e % 60)}`;
+      return `${fmtMin(s)}~${fmtMin(e)}`;
     }
 
     function zonedHourToUtc(y, m, d, hour, timeZone) {
@@ -640,11 +644,12 @@
       const timeline = buildTimeline(y, m, d, baseTz);
       const dstNotices = timeline.transitions.map((tr) => {
         const rangeStr = fmtMinRange(tr.startMin, tr.endMin);
+        const afterStr = fmtMin(tr.endMin + 1);
         const city = cityLabel(baseTz).split(" ")[0];
         if (tr.kind === "missing") {
-          return `${city} ${rangeStr}는 서머타임 시작(점프)으로 없는 시각입니다. (별도 안내 행으로 표시 · ${formatOffsetLabel(tr.toOff)} 기준으로 환산)`;
+          return `${city} ${rangeStr}는 서머타임 시작(점프)으로 없는 시각입니다. (${afterStr}부터 ${formatOffsetLabel(tr.toOff)} · 별도 안내 행으로 표시)`;
         }
-        return `${city} ${rangeStr}는 서머타임 종료(중복) 시각입니다. (1차 ${formatOffsetLabel(tr.fromOff)} → 2차 ${formatOffsetLabel(tr.toOff)} 순서로 두 행에 표시)`;
+        return `${city} ${rangeStr}는 서머타임 종료(중복) 시각입니다. (1차 ${formatOffsetLabel(tr.fromOff)} → 2차 ${formatOffsetLabel(tr.toOff)} 순서로 두 행에 표시 · ${afterStr}부터 ${formatOffsetLabel(tr.toOff)})`;
       });
       timeline.rows.forEach((row) => {
         const tr = document.createElement("tr");
