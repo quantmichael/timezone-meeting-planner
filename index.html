@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>다중 타임존 미팅 시간표 | Global Meeting Time Planner</title>
-  <meta name="description" content="서울·뉴욕·런던·뭄바이·카트만두 등 여러 도시의 IANA 시간대·DST 자동 계산 기반 미팅 최적 시간 찾기. 로그인 없이 공유 링크로 간편하게 조율하세요." />
+  <title>Global Meeting Time Planner | Multi-Timezone Meeting Time Finder</title>
+  <meta id="metaDesc" name="description" content="Find the best meeting time across Seoul, New York, London, Mumbai, Kathmandu and more with automatic IANA time zone and daylight saving (DST) calculation. Works in your browser — no login required." />
   <style>
     :root {
       --bg: #f6f8fb;
@@ -52,6 +52,12 @@
       font-size: 0.9rem;
       margin: 4px 0 0;
     }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
     .badge {
       display: inline-block;
       font-size: 0.78rem;
@@ -60,7 +66,33 @@
       padding: 4px 10px;
       border-radius: 999px;
       font-weight: 600;
+      white-space: nowrap;
     }
+    .lang-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      overflow: hidden;
+    }
+    .lang-toggle .lang-btn {
+      width: auto;
+      min-width: 48px;
+      min-height: 44px;
+      height: 44px;
+      padding: 0 12px;
+      margin: 0;
+      border: none;
+      border-radius: 0;
+      background: #fff;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      line-height: 44px;
+    }
+    .lang-toggle .lang-btn + .lang-btn { border-left: 1px solid var(--border); }
+    .lang-toggle .lang-btn.active { background: var(--accent); color: #fff; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -277,47 +309,53 @@
   <div class="wrap">
     <header>
       <div>
-        <h1>🌐 다중 타임존 미팅 시간표</h1>
-        <p class="sub">IANA 시간대·일광절약시간(DST) 자동 계산 · 로그인·서버 전송 없음</p>
+        <h1 data-i18n="h1">🌐 Global Meeting Time Planner</h1>
+        <p class="sub" data-i18n="sub">Automatic IANA time zones &amp; daylight saving (DST) · No login, no data sent to a server</p>
       </div>
-      <span class="badge">기준일: 2026-12-23</span>
+      <div class="header-right">
+        <span class="badge" data-i18n="badge">Updated: 2026-12-23</span>
+        <div class="lang-toggle" role="group" aria-label="Language" data-i18n-aria="langAria" id="langToggle">
+          <button type="button" id="langEn" class="lang-btn active" aria-pressed="true" lang="en">EN</button>
+          <button type="button" id="langKo" class="lang-btn" aria-pressed="false" lang="ko">KO</button>
+        </div>
+      </div>
     </header>
 
-    <section class="card" aria-label="미팅 시간 설정">
+    <section class="card" aria-label="Meeting time settings" data-i18n-aria="controlsAria">
       <div class="controls">
         <div>
-          <label for="meetingDate">기준 날짜 (첫 번째 도시 기준)</label>
+          <label for="meetingDate" data-i18n="dateLabel">Reference date (first city's date)</label>
           <input id="meetingDate" type="date" value="2026-12-23" />
         </div>
         <div>
-          <label for="workStart">업무 시작 시간 (시)</label>
+          <label for="workStart" data-i18n="startLabel">Workday start (hour)</label>
           <select id="workStart"></select>
         </div>
         <div>
-          <label for="workEnd">업무 종료 시간 (시)</label>
+          <label for="workEnd" data-i18n="endLabel">Workday end (hour)</label>
           <select id="workEnd"></select>
         </div>
         <div>
-          <button id="shareBtn" type="button" class="primary">공유 링크 복사</button>
+          <button id="shareBtn" type="button" class="primary" data-i18n="shareBtn">Copy share link</button>
         </div>
       </div>
 
       <div class="city-row">
-        <label for="citySelect" style="position:absolute;left:-9999px;">추가할 도시 선택</label>
+        <label for="citySelect" style="position:absolute;left:-9999px;" data-i18n="citySelectAria" data-i18n-aria="citySelectAria" aria-label="Select a city to add">Select a city to add</label>
         <select id="citySelect"></select>
-        <button id="addCityBtn" type="button" class="secondary">+ 도시 추가</button>
-        <button id="resetBtn" type="button" class="secondary">기본값</button>
+        <button id="addCityBtn" type="button" class="secondary" data-i18n="addCityBtn">+ Add city</button>
+        <button id="resetBtn" type="button" class="secondary" data-i18n="resetBtn">Reset</button>
       </div>
       <div id="cityChips" class="chips" aria-live="polite"></div>
       <div id="copyMsg" class="copy-msg" role="status" aria-live="polite"></div>
     </section>
 
-    <section class="card" aria-label="도시별 시간 비교 결과">
+    <section class="card" aria-label="City-by-city time comparison" data-i18n-aria="resultsAria">
       <div id="summaryBox" class="summary-box"></div>
       <div class="legend">
-        <span class="leg-best">모두 업무 시간(추천)</span>
-        <span class="leg-ok">일부 도시 업무 외(전후 2시간)</span>
-        <span class="leg-off">심야/새벽</span>
+        <span class="leg-best" data-i18n="legBest">All cities within work hours (best)</span>
+        <span class="leg-ok" data-i18n="legOk">Some cities outside hours (±2 h)</span>
+        <span class="leg-off" data-i18n="legOff">Late night / early morning</span>
       </div>
       <div class="table-wrap">
         <table id="resultTable">
@@ -327,78 +365,222 @@
       </div>
     </section>
 
-    <!-- 광고 슬롯 1: 입력칸과 결과 사이 금지 준수(결과 하단 배치, CLS 방지를 위해 min-height 고정) -->
-    <aside class="ad-slot" aria-label="광고 영역">
-      <div class="ad-label">광고</div>
-      <div>승인 후 디스플레이 광고가 표시될 영역 (1/2 · 입력칸·결과 사이 미배치)</div>
+    <!-- Ad slot 1: kept below the results (not between inputs and results); fixed min-height to prevent CLS -->
+    <aside class="ad-slot" aria-label="Advertisement area" data-i18n-aria="adAria">
+      <div class="ad-label" data-i18n="adLabel">Advertisement</div>
+      <div data-i18n="ad1">Reserved for a display ad once approved (1/2 · not placed between inputs and results)</div>
     </aside>
 
     <section class="card">
-      <h2>사용법</h2>
-      <ul>
-        <li><strong>기준 날짜</strong>를 선택하면 첫 번째 도시의 해당 날짜 0시~23시를 기준으로 나머지 도시의 시각과 날짜 변경(<code>+1일</code>, <code>-1일</code>)을 자동 계산합니다.</li>
-        <li><strong>도시 추가</strong>로 서울·뉴욕·런던뿐 아니라 30분/45분 오프셋 도시(뭄바이 <code>+05:30</code>, 카트만두 <code>+05:45</code>, 로드하우, 채텀)까지 최대 6개 도시를 비교할 수 있습니다.</li>
-        <li><strong>서머타임(DST) 전환일</strong>에는 기준 도시의 실제 UTC 시간대를 한 시간 단위로 순회합니다. 봄 시작일에는 없는 시각 구간을 회색 점선 안내 행(<code>— [없는 구간 02:00~02:59]</code>)으로 표시하고 다른 도시 칸은 <code>해당 없음</code>으로 두며, 가을 종료일에는 겹치는 시각을 <code>01:00 [1차·UTC-04:00]</code> / <code>01:00 [2차·UTC-05:00]</code>처럼 두 행으로 표시합니다.</li>
-        <li><strong>공유 링크 복사</strong>를 누르면 도시 IANA 코드·날짜·업무 시간 범위만 URL 해시(<code>#...</code>)에 담겨 복사됩니다. 서버 저장이나 로그인은 사용하지 않습니다.</li>
+      <h2 data-i18n="howTitle">How to use</h2>
+      <ul data-i18n="how">
+        <li><strong>Reference date</strong> sets the 00:00–23:00 timeline for the first (reference) city, and the times and date shifts (<code>+1 day</code>, <code>-1 day</code>) for every other city are calculated automatically.</li>
+        <li><strong>Add city</strong> lets you compare up to 6 cities — not just Seoul, New York, and London, but also half-hour and 45-minute offset zones (Mumbai <code>+05:30</code>, Kathmandu <code>+05:45</code>, Lord Howe, Chatham).</li>
+        <li>On a <strong>daylight saving (DST) transition day</strong>, the planner walks the reference city's real UTC timeline hour by hour. On a spring-forward day, the skipped hour appears as a separate grey dashed notice row (<code>— [Non-existent 02:00–02:59]</code>) with <code>N/A</code> in the other cities' cells; on a fall-back day, the repeated hour appears as two rows, <code>01:00 [1st · UTC-04:00]</code> and <code>01:00 [2nd · UTC-05:00]</code>.</li>
+        <li><strong>Copy share link</strong> puts only the city IANA codes, date, work-hour range, and language into the URL hash (<code>#...</code>). There is no server storage and no login.</li>
       </ul>
 
-      <h2>예시 계산</h2>
-      <p>예를 들어 <strong>2026-12-23</strong> 기준 서울(09:00~18:00 업무), 뉴욕(America/New_York), 런던(Europe/London)을 비교하면 서울 <strong>23:00</strong>은 런던 <strong>14:00</strong>, 뉴욕 <strong>09:00</strong>으로 계산됩니다. 반대로 북미 서머타임(DST) 시작일(예: 2027-03-14)에는 시차가 1시간 줄어들어 IANA 규칙으로 자동 반영됩니다.</p>
+      <h2 data-i18n="exampleTitle">Example calculation</h2>
+      <p data-i18n="example">For example, with <strong>2026-12-23</strong> as the reference date and Seoul (09:00–18:00 work hours), New York (America/New_York), and London (Europe/London), Seoul <strong>23:00</strong> is London <strong>14:00</strong> and New York <strong>09:00</strong>. On the North American DST start date (e.g. 2027-03-14), the time difference is one hour smaller, and IANA rules apply it automatically.</p>
 
-      <h2>자주 묻는 질문 (FAQ)</h2>
-      <dl class="faq">
-        <dt>Q. 서머타임(DST) 전환일에도 정확한가요?</dt>
-        <dd>네. 숫자 오프셋(+9, -5)을 고정 저장하지 않고 <code>Asia/Seoul</code>, <code>America/New_York</code> 같은 IANA 표준 시간대 이름을 사용해 브라우저 내장 시간대 데이터(<code>tzdata</code>)로 날짜별 시각을 다시 계산합니다. 봄 시작일(예: 뉴욕 2027-03-14)은 존재하는 시각 23행과 없는 구간 안내 1행, 가을 종료일(예: 뉴욕 2027-11-07)은 중복 시각을 포함한 25행으로 표시되며, 30분(로드하우)·45분(채텀) 전환도 실제 전환 지점을 분 단위로 스캔해 반영합니다.</dd>
-        <dt>Q. 공유 링크에 개인정보가 들어가나요?</dt>
-        <dd>아니요. URL 해시에 도시 ID 목록, 날짜, 업무 시작·종료 시각 숫자만 포함하며 이름·이메일·IP·쿠키는 저장하거나 전송하지 않습니다.</dd>
-        <dt>Q. 뭄바이(+05:30), 카트만두(+05:45)처럼 30분·45분 시차도 되나요?</dt>
-        <dd>네. 정각 기준뿐 아니라 분 단위까지 정확히 표시합니다.</dd>
+      <h2 data-i18n="faqTitle">Frequently asked questions (FAQ)</h2>
+      <dl class="faq" data-i18n="faq">
+        <dt>Q. Is it accurate on daylight saving (DST) transition days?</dt>
+        <dd>Yes. Instead of storing fixed numeric offsets (+9, -5), the planner uses IANA time zone names such as <code>Asia/Seoul</code> and <code>America/New_York</code>, so every date is recalculated with the time zone data (<code>tzdata</code>) built into your browser. A spring-forward day (e.g. New York 2027-03-14) shows 23 real hour rows plus 1 notice row for the non-existent interval, and a fall-back day (e.g. New York 2027-11-07) shows 25 rows including the repeated hour. 30-minute (Lord Howe) and 45-minute (Chatham) transitions are captured by scanning the actual transition point minute by minute.</dd>
+        <dt>Q. Does the share link contain personal information?</dt>
+        <dd>No. The URL hash contains only the city IDs, date, work-hour start and end, and language. Names, emails, IP addresses, and cookies are never stored or sent.</dd>
+        <dt>Q. Do half-hour and 45-minute offsets like Mumbai (+05:30) and Kathmandu (+05:45) work?</dt>
+        <dd>Yes. Times are shown accurately to the minute, not only on the hour.</dd>
       </dl>
 
-      <h2>한계 및 기준일 안내</h2>
-      <ul>
-        <li>계산은 사용자 기기/브라우저에 탑재된 <strong>IANA tzdata</strong>에 의존합니다. 각국 정부가 최근에 급히 시간대 정책을 바꾼 경우 브라우저 업데이트 전까지 반영이 늦을 수 있습니다.</li>
-        <li><strong>기준일:</strong> 2026-12-23 (도시 목록·정책 문구 점검 기준). 국가별 정책 변경 시 수동 점검표에 따라 기준일을 갱신합니다.</li>
-        <li>비공개 데이터·서버 API 통신 없이 클라이언트 브라우저에서만 동작합니다.</li>
+      <h2 data-i18n="limitsTitle">Limitations &amp; reference date</h2>
+      <ul data-i18n="limits">
+        <li>Calculations rely on the <strong>IANA tzdata</strong> built into your device or browser. If a government changes its time zone rules at short notice, the change may not appear until your browser is updated.</li>
+        <li><strong>Reference date:</strong> 2026-12-23 (basis for checking the city list and policy wording). The reference date is updated by a manual checklist when national policies change.</li>
+        <li>Everything runs entirely in your browser, with no private data and no server API calls.</li>
       </ul>
     </section>
 
-    <!-- 광고 슬롯 2: 본문 하단(총 2개 제한 준수) -->
-    <aside class="ad-slot" aria-label="광고 영역">
-      <div class="ad-label">광고</div>
-      <div>승인 후 디스플레이 광고가 표시될 영역 (2/2 · 본문 하단)</div>
+    <!-- Ad slot 2: bottom of the body (within the 2-slot limit) -->
+    <aside class="ad-slot" aria-label="Advertisement area" data-i18n-aria="adAria">
+      <div class="ad-label" data-i18n="adLabel">Advertisement</div>
+      <div data-i18n="ad2">Reserved for a display ad once approved (2/2 · bottom of page)</div>
     </aside>
 
     <footer>
-      <a href="#privacy" id="privacyLink">개인정보처리방침</a>
-      <a href="#contact" id="contactLink">문의</a>
-      <p style="margin-top:6px;">© 2026 Global Meeting Time Planner · 본 도구는 로그인·쿠키·서버 저장 없이 브라우저에서 동작합니다.</p>
+      <a href="#privacy" id="privacyLink" data-i18n="privacy">Privacy Policy</a>
+      <a href="#contact" id="contactLink" data-i18n="contact">Contact</a>
+      <p style="margin-top:6px;" data-i18n="copyright">© 2026 Global Meeting Time Planner · Runs entirely in your browser — no login, cookies, or server storage.</p>
       <p id="footerNote" style="color:#475569;"></p>
     </footer>
   </div>
 
   <script>
     const CITIES = [
-      { id: "Asia/Seoul", label: "서울 (Seoul)" },
-      { id: "Asia/Tokyo", label: "도쿄 (Tokyo)" },
-      { id: "America/New_York", label: "뉴욕 (New York)" },
-      { id: "America/Los_Angeles", label: "로스앤젤레스 (LA)" },
-      { id: "Europe/London", label: "런던 (London)" },
-      { id: "Europe/Berlin", label: "베를린 (Berlin)" },
-      { id: "Europe/Paris", label: "파리 (Paris)" },
-      { id: "Asia/Singapore", label: "싱가포르 (Singapore)" },
-      { id: "Asia/Kolkata", label: "뭄바이 (Mumbai +5:30)" },
-      { id: "Asia/Kathmandu", label: "카트만두 (Kathmandu +5:45)" },
-      { id: "Asia/Dubai", label: "두바이 (Dubai)" },
-      { id: "Australia/Sydney", label: "시드니 (Sydney)" },
-      { id: "Australia/Lord_Howe", label: "로드하우 (Lord Howe)" },
-      { id: "Pacific/Chatham", label: "채텀 (Chatham)" },
-      { id: "America/Toronto", label: "토론토 (Toronto)" },
-      { id: "Pacific/Auckland", label: "오클랜드 (Auckland)" },
+      { id: "Asia/Seoul", en: { label: "Seoul", short: "Seoul" }, ko: { label: "서울 (Seoul)", short: "서울" } },
+      { id: "Asia/Tokyo", en: { label: "Tokyo", short: "Tokyo" }, ko: { label: "도쿄 (Tokyo)", short: "도쿄" } },
+      { id: "America/New_York", en: { label: "New York", short: "New York" }, ko: { label: "뉴욕 (New York)", short: "뉴욕" } },
+      { id: "America/Los_Angeles", en: { label: "Los Angeles", short: "Los Angeles" }, ko: { label: "로스앤젤레스 (LA)", short: "로스앤젤레스" } },
+      { id: "Europe/London", en: { label: "London", short: "London" }, ko: { label: "런던 (London)", short: "런던" } },
+      { id: "Europe/Berlin", en: { label: "Berlin", short: "Berlin" }, ko: { label: "베를린 (Berlin)", short: "베를린" } },
+      { id: "Europe/Paris", en: { label: "Paris", short: "Paris" }, ko: { label: "파리 (Paris)", short: "파리" } },
+      { id: "Asia/Singapore", en: { label: "Singapore", short: "Singapore" }, ko: { label: "싱가포르 (Singapore)", short: "싱가포르" } },
+      { id: "Asia/Kolkata", en: { label: "Mumbai (+05:30)", short: "Mumbai" }, ko: { label: "뭄바이 (Mumbai +5:30)", short: "뭄바이" } },
+      { id: "Asia/Kathmandu", en: { label: "Kathmandu (+05:45)", short: "Kathmandu" }, ko: { label: "카트만두 (Kathmandu +5:45)", short: "카트만두" } },
+      { id: "Asia/Dubai", en: { label: "Dubai", short: "Dubai" }, ko: { label: "두바이 (Dubai)", short: "두바이" } },
+      { id: "Australia/Sydney", en: { label: "Sydney", short: "Sydney" }, ko: { label: "시드니 (Sydney)", short: "시드니" } },
+      { id: "Australia/Lord_Howe", en: { label: "Lord Howe", short: "Lord Howe" }, ko: { label: "로드하우 (Lord Howe)", short: "로드하우" } },
+      { id: "Pacific/Chatham", en: { label: "Chatham", short: "Chatham" }, ko: { label: "채텀 (Chatham)", short: "채텀" } },
+      { id: "America/Toronto", en: { label: "Toronto", short: "Toronto" }, ko: { label: "토론토 (Toronto)", short: "토론토" } },
+      { id: "Pacific/Auckland", en: { label: "Auckland", short: "Auckland" }, ko: { label: "오클랜드 (Auckland)", short: "오클랜드" } },
     ];
+
+    const L10N = {
+      en: {
+        static: {
+          pageTitle: "Global Meeting Time Planner | Multi-Timezone Meeting Time Finder",
+          metaDesc: "Find the best meeting time across Seoul, New York, London, Mumbai, Kathmandu and more with automatic IANA time zone and daylight saving (DST) calculation. Works in your browser — no login required.",
+          h1: "🌐 Global Meeting Time Planner",
+          sub: "Automatic IANA time zones &amp; daylight saving (DST) · No login, no data sent to a server",
+          badge: "Updated: 2026-12-23",
+          controlsAria: "Meeting time settings",
+          dateLabel: "Reference date (first city's date)",
+          startLabel: "Workday start (hour)",
+          endLabel: "Workday end (hour)",
+          shareBtn: "Copy share link",
+          citySelectAria: "Select a city to add",
+          addCityBtn: "+ Add city",
+          resetBtn: "Reset",
+          resultsAria: "City-by-city time comparison",
+          legBest: "All cities within work hours (best)",
+          legOk: "Some cities outside hours (±2 h)",
+          legOff: "Late night / early morning",
+          adAria: "Advertisement area",
+          adLabel: "Advertisement",
+          ad1: "Reserved for a display ad once approved (1/2 · not placed between inputs and results)",
+          ad2: "Reserved for a display ad once approved (2/2 · bottom of page)",
+          howTitle: "How to use",
+          how: `<li><strong>Reference date</strong> sets the 00:00–23:00 timeline for the first (reference) city, and the times and date shifts (<code>+1 day</code>, <code>-1 day</code>) for every other city are calculated automatically.</li>
+        <li><strong>Add city</strong> lets you compare up to 6 cities — not just Seoul, New York, and London, but also half-hour and 45-minute offset zones (Mumbai <code>+05:30</code>, Kathmandu <code>+05:45</code>, Lord Howe, Chatham).</li>
+        <li>On a <strong>daylight saving (DST) transition day</strong>, the planner walks the reference city's real UTC timeline hour by hour. On a spring-forward day, the skipped hour appears as a separate grey dashed notice row (<code>— [Non-existent 02:00–02:59]</code>) with <code>N/A</code> in the other cities' cells; on a fall-back day, the repeated hour appears as two rows, <code>01:00 [1st · UTC-04:00]</code> and <code>01:00 [2nd · UTC-05:00]</code>.</li>
+        <li><strong>Copy share link</strong> puts only the city IANA codes, date, work-hour range, and language into the URL hash (<code>#...</code>). There is no server storage and no login.</li>`,
+          exampleTitle: "Example calculation",
+          example: `For example, with <strong>2026-12-23</strong> as the reference date and Seoul (09:00–18:00 work hours), New York (America/New_York), and London (Europe/London), Seoul <strong>23:00</strong> is London <strong>14:00</strong> and New York <strong>09:00</strong>. On the North American DST start date (e.g. 2027-03-14), the time difference is one hour smaller, and IANA rules apply it automatically.`,
+          faqTitle: "Frequently asked questions (FAQ)",
+          faq: `<dt>Q. Is it accurate on daylight saving (DST) transition days?</dt>
+        <dd>Yes. Instead of storing fixed numeric offsets (+9, -5), the planner uses IANA time zone names such as <code>Asia/Seoul</code> and <code>America/New_York</code>, so every date is recalculated with the time zone data (<code>tzdata</code>) built into your browser. A spring-forward day (e.g. New York 2027-03-14) shows 23 real hour rows plus 1 notice row for the non-existent interval, and a fall-back day (e.g. New York 2027-11-07) shows 25 rows including the repeated hour. 30-minute (Lord Howe) and 45-minute (Chatham) transitions are captured by scanning the actual transition point minute by minute.</dd>
+        <dt>Q. Does the share link contain personal information?</dt>
+        <dd>No. The URL hash contains only the city IDs, date, work-hour start and end, and language. Names, emails, IP addresses, and cookies are never stored or sent.</dd>
+        <dt>Q. Do half-hour and 45-minute offsets like Mumbai (+05:30) and Kathmandu (+05:45) work?</dt>
+        <dd>Yes. Times are shown accurately to the minute, not only on the hour.</dd>`,
+          limitsTitle: "Limitations &amp; reference date",
+          limits: `<li>Calculations rely on the <strong>IANA tzdata</strong> built into your device or browser. If a government changes its time zone rules at short notice, the change may not appear until your browser is updated.</li>
+        <li><strong>Reference date:</strong> 2026-12-23 (basis for checking the city list and policy wording). The reference date is updated by a manual checklist when national policies change.</li>
+        <li>Everything runs entirely in your browser, with no private data and no server API calls.</li>`,
+          dstTitle: "Daylight Saving Time (DST) notice:",
+          privacy: "Privacy Policy",
+          contact: "Contact",
+          copyright: "© 2026 Global Meeting Time Planner · Runs entirely in your browser — no login, cookies, or server storage.",
+          privacyNote: "Privacy Policy: This tool does not send or store your inputs (cities, dates) on any server, and it uses no login or cookies.",
+          contactNote: "Contact: An official contact email will be linked here when the service is publicly approved.",
+          langAria: "Language",
+        },
+        baseTag: "Base",
+        removeAria: (name) => `Remove ${name}`,
+        dayPlus: (n) => ` (+${n} day${n > 1 ? "s" : ""})`,
+        dayMinus: (n) => ` (${n} day${Math.abs(n) > 1 ? "s" : ""})`,
+        gapFirst: (range) => `— [Non-existent ${range}]`,
+        gapOther: "N/A",
+        fallFirst: (off) => ` [1st · ${off}]`,
+        fallSecond: (off) => ` [2nd · ${off}]`,
+        dstMissing: (city, range, after, off) => `${city} ${range} does not exist because of the spring-forward DST jump. (${after} onward: ${off} · shown as a separate notice row)`,
+        dstAmbiguous: (city, range, after, fromOff, toOff) => `${city} ${range} occurs twice when DST ends. (Shown in order as two rows: 1st ${fromOff} → 2nd ${toOff} · ${after} onward: ${toOff})`,
+        bestSummary: (list, dstHtml) => {
+          const n = list.length;
+          const more = n > 3 ? ` (+${n - 3} more)` : "";
+          return `<strong>Recommended meeting times (${n}):</strong> ${list.slice(0, 3).join(" · ")}${more}${dstHtml}`;
+        },
+        noOverlap: `<strong>No time falls within all cities' work hours.</strong> Use the yellow (within 2 hours) slots to negotiate alternating times.`,
+        msgDup: "That city is already added.",
+        msgMax: "You can compare up to 6 cities at a time.",
+        msgCopied: "Share link copied. (Includes only cities, date, work hours, and language.)",
+        msgCopyFallback: "Please copy the URL from the address bar to share.",
+      },
+      ko: {
+        static: {
+          pageTitle: "다중 타임존 미팅 시간표 | Global Meeting Time Planner",
+          metaDesc: "서울·뉴욕·런던·뭄바이·카트만두 등 여러 도시의 IANA 시간대·DST 자동 계산 기반 미팅 최적 시간 찾기. 로그인 없이 공유 링크로 간편하게 조율하세요.",
+          h1: "🌐 다중 타임존 미팅 시간표",
+          sub: "IANA 시간대·일광절약시간(DST) 자동 계산 · 로그인·서버 전송 없음",
+          badge: "기준일: 2026-12-23",
+          controlsAria: "미팅 시간 설정",
+          dateLabel: "기준 날짜 (첫 번째 도시 기준)",
+          startLabel: "업무 시작 시간 (시)",
+          endLabel: "업무 종료 시간 (시)",
+          shareBtn: "공유 링크 복사",
+          citySelectAria: "추가할 도시 선택",
+          addCityBtn: "+ 도시 추가",
+          resetBtn: "기본값",
+          resultsAria: "도시별 시간 비교 결과",
+          legBest: "모두 업무 시간(추천)",
+          legOk: "일부 도시 업무 외(전후 2시간)",
+          legOff: "심야/새벽",
+          adAria: "광고 영역",
+          adLabel: "광고",
+          ad1: "승인 후 디스플레이 광고가 표시될 영역 (1/2 · 입력칸·결과 사이 미배치)",
+          ad2: "승인 후 디스플레이 광고가 표시될 영역 (2/2 · 본문 하단)",
+          howTitle: "사용법",
+          how: `<li><strong>기준 날짜</strong>를 선택하면 첫 번째 도시의 해당 날짜 0시~23시를 기준으로 나머지 도시의 시각과 날짜 변경(<code>+1일</code>, <code>-1일</code>)을 자동 계산합니다.</li>
+        <li><strong>도시 추가</strong>로 서울·뉴욕·런던뿐 아니라 30분/45분 오프셋 도시(뭄바이 <code>+05:30</code>, 카트만두 <code>+05:45</code>, 로드하우, 채텀)까지 최대 6개 도시를 비교할 수 있습니다.</li>
+        <li><strong>서머타임(DST) 전환일</strong>에는 기준 도시의 실제 UTC 시간대를 한 시간 단위로 순회합니다. 봄 시작일에는 없는 시각 구간을 회색 점선 안내 행(<code>— [없는 구간 02:00~02:59]</code>)으로 표시하고 다른 도시 칸은 <code>해당 없음</code>으로 두며, 가을 종료일에는 겹치는 시각을 <code>01:00 [1차·UTC-04:00]</code> / <code>01:00 [2차·UTC-05:00]</code>처럼 두 행으로 표시합니다.</li>
+        <li><strong>공유 링크 복사</strong>를 누르면 도시 IANA 코드·날짜·업무 시간 범위·언어만 URL 해시(<code>#...</code>)에 담겨 복사됩니다. 서버 저장이나 로그인은 사용하지 않습니다.</li>`,
+          exampleTitle: "예시 계산",
+          example: `예를 들어 <strong>2026-12-23</strong> 기준 서울(09:00~18:00 업무), 뉴욕(America/New_York), 런던(Europe/London)을 비교하면 서울 <strong>23:00</strong>은 런던 <strong>14:00</strong>, 뉴욕 <strong>09:00</strong>으로 계산됩니다. 반대로 북미 서머타임(DST) 시작일(예: 2027-03-14)에는 시차가 1시간 줄어들어 IANA 규칙으로 자동 반영됩니다.`,
+          faqTitle: "자주 묻는 질문 (FAQ)",
+          faq: `<dt>Q. 서머타임(DST) 전환일에도 정확한가요?</dt>
+        <dd>네. 숫자 오프셋(+9, -5)을 고정 저장하지 않고 <code>Asia/Seoul</code>, <code>America/New_York</code> 같은 IANA 표준 시간대 이름을 사용해 브라우저 내장 시간대 데이터(<code>tzdata</code>)로 날짜별 시각을 다시 계산합니다. 봄 시작일(예: 뉴욕 2027-03-14)은 존재하는 시각 23행과 없는 구간 안내 1행, 가을 종료일(예: 뉴욕 2027-11-07)은 중복 시각을 포함한 25행으로 표시되며, 30분(로드하우)·45분(채텀) 전환도 실제 전환 지점을 분 단위로 스캔해 반영합니다.</dd>
+        <dt>Q. 공유 링크에 개인정보가 들어가나요?</dt>
+        <dd>아니요. URL 해시에 도시 ID 목록, 날짜, 업무 시작·종료 시각 숫자, 언어만 포함하며 이름·이메일·IP·쿠키는 저장하거나 전송하지 않습니다.</dd>
+        <dt>Q. 뭄바이(+05:30), 카트만두(+05:45)처럼 30분·45분 시차도 되나요?</dt>
+        <dd>네. 정각 기준뿐 아니라 분 단위까지 정확히 표시합니다.</dd>`,
+          limitsTitle: "한계 및 기준일 안내",
+          limits: `<li>계산은 사용자 기기/브라우저에 탑재된 <strong>IANA tzdata</strong>에 의존합니다. 각국 정부가 최근에 급히 시간대 정책을 바꾼 경우 브라우저 업데이트 전까지 반영이 늦을 수 있습니다.</li>
+        <li><strong>기준일:</strong> 2026-12-23 (도시 목록·정책 문구 점검 기준). 국가별 정책 변경 시 수동 점검표에 따라 기준일을 갱신합니다.</li>
+        <li>비공개 데이터·서버 API 통신 없이 클라이언트 브라우저에서만 동작합니다.</li>`,
+          dstTitle: "서머타임(DST) 안내:",
+          privacy: "개인정보처리방침",
+          contact: "문의",
+          copyright: "© 2026 Global Meeting Time Planner · 본 도구는 로그인·쿠키·서버 저장 없이 브라우저에서 동작합니다.",
+          privacyNote: "개인정보처리방침: 본 도구는 입력값(도시·날짜)을 서버로 전송하거나 저장하지 않으며, 로그인·쿠키를 사용하지 않습니다.",
+          contactNote: "문의: 서비스 공개 승인 시 공식 문의 이메일을 연결할 예정입니다.",
+          langAria: "언어",
+        },
+        baseTag: "기준",
+        removeAria: (name) => `${name} 제거`,
+        dayPlus: (n) => ` (+${n}일)`,
+        dayMinus: (n) => ` (${n}일)`,
+        gapFirst: (range) => `— [없는 구간 ${range}]`,
+        gapOther: "해당 없음",
+        fallFirst: (off) => ` [1차·${off}]`,
+        fallSecond: (off) => ` [2차·${off}]`,
+        dstMissing: (city, range, after, off) => `${city} ${range}는 서머타임 시작(점프)으로 없는 시각입니다. (${after}부터 ${off} · 별도 안내 행으로 표시)`,
+        dstAmbiguous: (city, range, after, fromOff, toOff) => `${city} ${range}는 서머타임 종료(중복) 시각입니다. (1차 ${fromOff} → 2차 ${toOff} 순서로 두 행에 표시 · ${after}부터 ${toOff})`,
+        bestSummary: (list, dstHtml) => {
+          const n = list.length;
+          const more = n > 3 ? " 외" : "";
+          return `<strong>추천 미팅 시간대 (${n}개):</strong> ${list.slice(0, 3).join(" · ")}${more}${dstHtml}`;
+        },
+        noOverlap: `<strong>모든 도시 업무 시간이 겹치는 시각이 없습니다.</strong> 노란색(전후 2시간) 구간을 참고해 번갈아 조율해 보세요.`,
+        msgDup: "이미 추가된 도시입니다.",
+        msgMax: "최대 6개 도시까지 비교할 수 있습니다.",
+        msgCopied: "공유 링크가 복사되었습니다. (도시·날짜·업무 시간·언어만 포함)",
+        msgCopyFallback: "주소창 링크를 그대로 복사해 공유해 주세요.",
+      },
+    };
 
     const DEFAULT_SELECTED = ["Asia/Seoul", "Europe/London", "America/New_York"];
     let selectedCities = [...DEFAULT_SELECTED];
+    let currentLang = "en"; // Default is always English (EN); Korean only via hash lang=ko or the KO button.
 
     const dateEl = document.getElementById("meetingDate");
     const workStartEl = document.getElementById("workStart");
@@ -413,8 +595,38 @@
     const summaryBoxEl = document.getElementById("summaryBox");
     const copyMsgEl = document.getElementById("copyMsg");
     const footerNoteEl = document.getElementById("footerNote");
+    const langEnBtn = document.getElementById("langEn");
+    const langKoBtn = document.getElementById("langKo");
+    const langToggleEl = document.getElementById("langToggle");
+    const metaDescEl = document.getElementById("metaDesc");
 
     function pad(n) { return String(n).padStart(2, "0"); }
+
+    function L() { return L10N[currentLang]; }
+
+    function cityInfo(id) {
+      const c = CITIES.find((x) => x.id === id);
+      if (!c) return { label: id, short: id };
+      return c[currentLang] || c.en;
+    }
+
+    function fmtMin(m) {
+      return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+    }
+
+    function fmtMinRange(s, e) {
+      const sep = currentLang === "ko" ? "~" : "–";
+      return `${fmtMin(s)}${sep}${fmtMin(e)}`;
+    }
+
+    function refreshCityOptions() {
+      const prev = citySelectEl.value;
+      citySelectEl.innerHTML = "";
+      CITIES.forEach((c) => {
+        citySelectEl.add(new Option((c[currentLang] || c.en).label, c.id));
+      });
+      if (prev && CITIES.some((c) => c.id === prev)) citySelectEl.value = prev;
+    }
 
     function populateSelectors() {
       for (let h = 0; h < 24; h++) {
@@ -425,7 +637,28 @@
       }
       workStartEl.value = 9;
       workEndEl.value = 18;
-      CITIES.forEach((c) => citySelectEl.add(new Option(c.label, c.id)));
+      refreshCityOptions();
+    }
+
+    function applyLanguage() {
+      const s = L().static;
+      document.documentElement.lang = currentLang;
+      document.title = s.pageTitle;
+      metaDescEl.setAttribute("content", s.metaDesc);
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (typeof s[key] === "string") el.innerHTML = s[key];
+      });
+      document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+        const key = el.getAttribute("data-i18n-aria");
+        if (typeof s[key] === "string") el.setAttribute("aria-label", s[key]);
+      });
+      langEnBtn.classList.toggle("active", currentLang === "en");
+      langKoBtn.classList.toggle("active", currentLang === "ko");
+      langEnBtn.setAttribute("aria-pressed", String(currentLang === "en"));
+      langKoBtn.setAttribute("aria-pressed", String(currentLang === "ko"));
+      langToggleEl.setAttribute("aria-label", s.langAria);
+      refreshCityOptions();
     }
 
     function getPartsInTz(date, timeZone) {
@@ -541,14 +774,6 @@
       return { rows, transitions, startUtc, endUtc };
     }
 
-    function fmtMin(m) {
-      return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
-    }
-
-    function fmtMinRange(s, e) {
-      return `${fmtMin(s)}~${fmtMin(e)}`;
-    }
-
     function zonedHourToUtc(y, m, d, hour, timeZone) {
       const guessUtc = new Date(Date.UTC(y, m - 1, d, hour, 0, 0));
       const off1 = getOffsetMinutes(guessUtc, timeZone);
@@ -569,14 +794,11 @@
       return Math.round((t2 - t1) / 86400000);
     }
 
-    function cityLabel(id) {
-      const found = CITIES.find((c) => c.id === id);
-      return found ? found.label : id;
-    }
-
     function loadFromHash() {
       if (!location.hash || location.hash.length < 2) return;
       const params = new URLSearchParams(location.hash.slice(1));
+      const langParam = (params.get("lang") || "").toLowerCase();
+      if (langParam === "ko" || langParam === "en") currentLang = langParam;
       const tz = params.get("tz");
       if (tz) {
         const valid = tz.split(",").filter((id) => CITIES.some((c) => c.id === id)).slice(0, 6);
@@ -597,19 +819,22 @@
         start: workStartEl.value,
         end: workEndEl.value,
       });
+      if (currentLang === "ko") params.set("lang", "ko");
       return `#${params.toString()}`;
     }
 
     function renderChips() {
+      const R = L();
       cityChipsEl.innerHTML = "";
       selectedCities.forEach((id, idx) => {
+        const info = cityInfo(id);
         const chip = document.createElement("span");
         chip.className = "chip";
-        chip.textContent = idx === 0 ? `기준 · ${cityLabel(id)}` : cityLabel(id);
+        chip.textContent = idx === 0 ? `${R.baseTag} · ${info.label}` : info.label;
         if (selectedCities.length > 1) {
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.setAttribute("aria-label", `${cityLabel(id)} 제거`);
+          btn.setAttribute("aria-label", R.removeAria(info.label));
           btn.textContent = "×";
           btn.onclick = () => {
             selectedCities = selectedCities.filter((c) => c !== id);
@@ -623,6 +848,7 @@
 
     function render() {
       renderChips();
+      const R = L();
       const [y, m, d] = dateEl.value.split("-").map(Number);
       const start = Number(workStartEl.value);
       const end = Number(workEndEl.value);
@@ -634,7 +860,7 @@
       selectedCities.forEach((tz) => {
         const th = document.createElement("th");
         const off = formatOffsetLabel(getOffsetMinutes(baseNoon, tz));
-        th.textContent = `${cityLabel(tz)} (${off})`;
+        th.textContent = `${cityInfo(tz).label} (${off})`;
         headRow.appendChild(th);
       });
       tableHeadEl.appendChild(headRow);
@@ -645,11 +871,11 @@
       const dstNotices = timeline.transitions.map((tr) => {
         const rangeStr = fmtMinRange(tr.startMin, tr.endMin);
         const afterStr = fmtMin(tr.endMin + 1);
-        const city = cityLabel(baseTz).split(" ")[0];
+        const city = cityInfo(baseTz).short;
         if (tr.kind === "missing") {
-          return `${city} ${rangeStr}는 서머타임 시작(점프)으로 없는 시각입니다. (${afterStr}부터 ${formatOffsetLabel(tr.toOff)} · 별도 안내 행으로 표시)`;
+          return R.dstMissing(city, rangeStr, afterStr, formatOffsetLabel(tr.toOff));
         }
-        return `${city} ${rangeStr}는 서머타임 종료(중복) 시각입니다. (1차 ${formatOffsetLabel(tr.fromOff)} → 2차 ${formatOffsetLabel(tr.toOff)} 순서로 두 행에 표시 · ${afterStr}부터 ${formatOffsetLabel(tr.toOff)})`;
+        return R.dstAmbiguous(city, rangeStr, afterStr, formatOffsetLabel(tr.fromOff), formatOffsetLabel(tr.toOff));
       });
       timeline.rows.forEach((row) => {
         const tr = document.createElement("tr");
@@ -660,8 +886,8 @@
             const td = document.createElement("td");
             td.className = idx === 0 ? "gap-cell" : "gap-cell gap-other";
             td.textContent = idx === 0
-              ? `— [없는 구간 ${fmtMinRange(row.startMin, row.endMin)}]`
-              : "해당 없음";
+              ? R.gapFirst(fmtMinRange(row.startMin, row.endMin))
+              : R.gapOther;
             tr.appendChild(td);
           });
           tableBodyEl.appendChild(tr);
@@ -675,7 +901,7 @@
         selectedCities.forEach((tz, idx) => {
           const p = getPartsInTz(new Date(utc), tz);
           const dd = dayDiff(y, m, d, p);
-          const ddLabel = dd === 0 ? "" : dd > 0 ? ` (+${dd}일)` : ` (${dd}일)`;
+          const ddLabel = dd === 0 ? "" : dd > 0 ? R.dayPlus(dd) : R.dayMinus(dd);
           const inWork = p.hour >= start && p.hour < end;
           const inNear = p.hour >= Math.max(0, start - 2) && p.hour < Math.min(24, end + 2);
           if (!inWork) allWork = false;
@@ -688,13 +914,13 @@
             const amb = timeline.transitions.find((t2) =>
               t2.kind === "ambiguous" && row.localMin >= t2.startMin && row.localMin <= t2.endMin);
             if (amb) {
-              if (off === amb.fromOff) suffix += ` [1차·${formatOffsetLabel(off)}]`;
-              else if (off === amb.toOff) suffix += ` [2차·${formatOffsetLabel(off)}]`;
+              if (off === amb.fromOff) suffix += R.fallFirst(formatOffsetLabel(off));
+              else if (off === amb.toOff) suffix += R.fallSecond(formatOffsetLabel(off));
             }
           }
           td.textContent = `${pad(p.hour)}:${pad(p.minute)}${suffix}`;
           tr.appendChild(td);
-          rowSummary.push(`${cityLabel(tz).split(" ")[0]} ${pad(p.hour)}:${pad(p.minute)}`);
+          rowSummary.push(`${cityInfo(tz).short} ${pad(p.hour)}:${pad(p.minute)}`);
         });
 
         if (allWork) bestHours.push(rowSummary.join(" / "));
@@ -702,24 +928,35 @@
       });
 
       const dstHtml = dstNotices.length > 0
-        ? `<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;font-size:13px;"><strong>서머타임(DST) 안내:</strong><br>${dstNotices.join("<br>")}</div>`
+        ? `<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;font-size:13px;"><strong>${R.static.dstTitle}</strong><br>${dstNotices.join("<br>")}</div>`
         : "";
       if (bestHours.length > 0) {
-        summaryBoxEl.innerHTML = `<strong>추천 미팅 시간대 (${bestHours.length}개):</strong> ${bestHours.slice(0, 3).join(" · ")}${bestHours.length > 3 ? " 외" : ""}${dstHtml}`;
+        summaryBoxEl.innerHTML = R.bestSummary(bestHours, dstHtml);
       } else {
-        summaryBoxEl.innerHTML = `<strong>모든 도시 업무 시간이 겹치는 시각이 없습니다.</strong> 노란색(전후 2시간) 구간을 참고해 번갈아 조율해 보세요.${dstHtml}`;
+        summaryBoxEl.innerHTML = `${R.noOverlap}${dstHtml}`;
       }
       history.replaceState(null, "", buildShareHash());
     }
 
+    function setLanguage(lang) {
+      currentLang = lang === "ko" ? "ko" : "en";
+      copyMsgEl.textContent = "";
+      footerNoteEl.textContent = "";
+      applyLanguage();
+      render();
+    }
+
+    langEnBtn.onclick = () => setLanguage("en");
+    langKoBtn.onclick = () => setLanguage("ko");
+
     addCityBtn.onclick = () => {
       const id = citySelectEl.value;
       if (selectedCities.includes(id)) {
-        copyMsgEl.textContent = "이미 추가된 도시입니다.";
+        copyMsgEl.textContent = L().msgDup;
         return;
       }
       if (selectedCities.length >= 6) {
-        copyMsgEl.textContent = "최대 6개 도시까지 비교할 수 있습니다.";
+        copyMsgEl.textContent = L().msgMax;
         return;
       }
       selectedCities.push(id);
@@ -740,24 +977,25 @@
       const shareUrl = `${location.origin}${location.pathname}${buildShareHash()}`;
       try {
         await navigator.clipboard.writeText(shareUrl);
-        copyMsgEl.textContent = "공유 링크가 복사되었습니다. (도시·날짜·업무 시간만 포함)";
+        copyMsgEl.textContent = L().msgCopied;
       } catch {
-        copyMsgEl.textContent = "주소창 링크를 그대로 복사해 공유해 주세요.";
+        copyMsgEl.textContent = L().msgCopyFallback;
       }
     };
 
     document.getElementById("privacyLink").onclick = (e) => {
       e.preventDefault();
-      footerNoteEl.textContent = "개인정보처리방침: 본 도구는 입력값(도시·날짜)을 서버로 전송하거나 저장하지 않으며, 로그인·쿠키를 사용하지 않습니다.";
+      footerNoteEl.textContent = L().static.privacyNote;
     };
     document.getElementById("contactLink").onclick = (e) => {
       e.preventDefault();
-      footerNoteEl.textContent = "문의: 서비스 공개 승인 시 공식 문의 이메일을 연결할 예정입니다.";
+      footerNoteEl.textContent = L().static.contactNote;
     };
 
     [dateEl, workStartEl, workEndEl].forEach((el) => el.addEventListener("change", render));
     populateSelectors();
     loadFromHash();
+    applyLanguage();
     render();
   </script>
 </body>
