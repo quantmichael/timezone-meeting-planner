@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>다중 타임존 미팅 시간표 | Global Meeting Time Planner</title>
+  <meta name="description" content="서울·뉴욕·런던·뭄바이·카트만두 등 여러 도시의 IANA 시간대·DST 자동 계산 기반 미팅 최적 시간 찾기. 로그인 없이 공유 링크로 간편하게 조율하세요." />
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1b2430;
+      --muted: #5a6778;
+      --border: #dce3ec;
+      --accent: #2563eb;
+      --accent-soft: #e8f0ff;
+      --best-bg: #dcfce7;
+      --best-text: #166534;
+      --ok-bg: #fef9c3;
+      --ok-text: #854d0e;
+      --off-bg: #f1f5f9;
+      --off-text: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    header {
+      padding: 8px 0 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      font-size: 1.35rem;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 4px 0 0;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #334155;
+    }
+    input, select, button {
+      width: 100%;
+      min-height: 40px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus, button:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #f8fafc;
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .city-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .city-row select { flex: 1; min-width: 200px; }
+    .city-row button { width: auto; padding: 0 16px; }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-soft);
+      color: #1e3a8a;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+    .chip button {
+      width: 20px;
+      min-height: 20px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: #1e3a8a;
+      cursor: pointer;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      min-width: 520px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 6px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+    }
+    td.hour-cell {
+      font-variant-numeric: tabular-nums;
+      border-radius: 4px;
+    }
+    .status-best { background: var(--best-bg); color: var(--best-text); font-weight: 700; }
+    .status-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .status-off { background: var(--off-bg); color: var(--off-text); }
+    .legend {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+      color: var(--muted);
+    }
+    .legend span::before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .leg-best::before { background: var(--best-bg); border: 1px solid #86efac; }
+    .leg-ok::before { background: var(--ok-bg); border: 1px solid #fde047; }
+    .leg-off::before { background: var(--off-bg); border: 1px solid #cbd5e1; }
+    .summary-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+    .ad-slot {
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      margin: 16px 0;
+      background: #fafbfc;
+      text-align: center;
+      color: #64748b;
+      font-size: 0.82rem;
+      min-height: 90px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .ad-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+    h2 {
+      font-size: 1.08rem;
+      margin: 0 0 10px;
+    }
+    h3 {
+      font-size: 0.95rem;
+      margin: 14px 0 4px;
+    }
+    p, li { font-size: 0.9rem; color: #334155; }
+    ul { padding-left: 18px; margin: 6px 0; }
+    .faq dt { font-weight: 700; margin-top: 10px; font-size: 0.9rem; }
+    .faq dd { margin: 4px 0 0; font-size: 0.88rem; color: #475569; }
+    .copy-msg { font-size: 0.82rem; color: #166534; min-height: 18px; margin-top: 6px; }
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #64748b;
+      padding: 12px 0 28px;
+    }
+    footer a { color: #334155; margin: 0 8px; }
+    @media (max-width: 480px) {
+      .wrap { padding: 12px; }
+      h1 { font-size: 1.18rem; }
+      table { font-size: 0.8rem; min-width: 420px; }
+      th, td { padding: 7px 4px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>🌐 다중 타임존 미팅 시간표</h1>
+        <p class="sub">IANA 시간대·일광절약시간(DST) 자동 계산 · 로그인·서버 전송 없음</p>
+      </div>
+      <span class="badge">기준일: 2026-12-23</span>
+    </header>
+
+    <section class="card" aria-label="미팅 시간 설정">
+      <div class="controls">
+        <div>
+          <label for="meetingDate">기준 날짜 (첫 번째 도시 기준)</label>
+          <input id="meetingDate" type="date" value="2026-12-23" />
+        </div>
+        <div>
+          <label for="workStart">업무 시작 시간 (시)</label>
+          <select id="workStart"></select>
+        </div>
+        <div>
+          <label for="workEnd">업무 종료 시간 (시)</label>
+          <select id="workEnd"></select>
+        </div>
+        <div>
+          <button id="shareBtn" type="button" class="primary">공유 링크 복사</button>
+        </div>
+      </div>
+
+      <div class="city-row">
+        <label for="citySelect" style="position:absolute;left:-9999px;">추가할 도시 선택</label>
+        <select id="citySelect"></select>
+        <button id="addCityBtn" type="button" class="secondary">+ 도시 추가</button>
+        <button id="resetBtn" type="button" class="secondary">기본값</button>
+      </div>
+      <div id="cityChips" class="chips" aria-live="polite"></div>
+      <div id="copyMsg" class="copy-msg" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card" aria-label="도시별 시간 비교 결과">
+      <div id="summaryBox" class="summary-box"></div>
+      <div class="legend">
+        <span class="leg-best">모두 업무 시간(추천)</span>
+        <span class="leg-ok">일부 도시 업무 외(전후 2시간)</span>
+        <span class="leg-off">심야/새벽</span>
+      </div>
+      <div class="table-wrap">
+        <table id="resultTable">
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 광고 슬롯 1: 입력칸과 결과 사이 금지 준수(결과 하단 배치, CLS 방지를 위해 min-height 고정) -->
+    <aside class="ad-slot" aria-label="광고 영역">
+      <div class="ad-label">광고</div>
+      <div>승인 후 디스플레이 광고가 표시될 영역 (1/2 · 입력칸·결과 사이 미배치)</div>
+    </aside>
+
+    <section class="card">
+      <h2>사용법</h2>
+      <ul>
+        <li><strong>기준 날짜</strong>를 선택하면 첫 번째 도시의 해당 날짜 0시~23시를 기준으로 나머지 도시의 시각과 날짜 변경(<code>+1일</code>, <code>-1일</code>)을 자동 계산합니다.</li>
+        <li><strong>도시 추가</strong>로 서울·뉴욕·런던뿐 아니라 30분/45분 오프셋 도시(뭄바이 <code>+05:30</code>, 카트만두 <code>+05:45</code>)까지 최대 6개 도시를 비교할 수 있습니다.</li>
+        <li><strong>공유 링크 복사</strong>를 누르면 도시 IANA 코드·날짜·업무 시간 범위만 URL 해시(<code>#...</code>)에 담겨 복사됩니다. 서버 저장이나 로그인은 사용하지 않습니다.</li>
+      </ul>
+
+      <h2>예시 계산</h2>
+      <p>예를 들어 <strong>2026-12-23</strong> 기준 서울(09:00~18:00 업무), 뉴욕(America/New_York), 런던(Europe/London)을 비교하면 서울 <strong>23:00</strong>은 런던 <strong>14:00</strong>, 뉴욕 <strong>09:00</strong>으로 계산됩니다. 반대로 북미 서머타임(DST) 시작일(예: 2027-03-14)에는 시차가 1시간 줄어들어 IANA 규칙으로 자동 반영됩니다.</p>
+
+      <h2>자주 묻는 질문 (FAQ)</h2>
+      <dl class="faq">
+        <dt>Q. 서머타임(DST) 전환일에도 정확한가요?</dt>
+        <dd>네. 숫자 오프셋(+9, -5)을 고정 저장하지 않고 <code>Asia/Seoul</code>, <code>America/New_York</code> 같은 IANA 표준 시간대 이름을 사용해 브라우저 내장 시간대 데이터(<code>tzdata</code>)로 날짜별 시각을 다시 계산합니다.</dd>
+        <dt>Q. 공유 링크에 개인정보가 들어가나요?</dt>
+        <dd>아니요. URL 해시에 도시 ID 목록, 날짜, 업무 시작·종료 시각 숫자만 포함하며 이름·이메일·IP·쿠키는 저장하거나 전송하지 않습니다.</dd>
+        <dt>Q. 뭄바이(+05:30), 카트만두(+05:45)처럼 30분·45분 시차도 되나요?</dt>
+        <dd>네. 정각 기준뿐 아니라 분 단위까지 정확히 표시합니다.</dd>
+      </dl>
+
+      <h2>한계 및 기준일 안내</h2>
+      <ul>
+        <li>계산은 사용자 기기/브라우저에 탑재된 <strong>IANA tzdata</strong>에 의존합니다. 각국 정부가 최근에 급히 시간대 정책을 바꾼 경우 브라우저 업데이트 전까지 반영이 늦을 수 있습니다.</li>
+        <li><strong>기준일:</strong> 2026-12-23 (도시 목록·정책 문구 점검 기준). 국가별 정책 변경 시 수동 점검표에 따라 기준일을 갱신합니다.</li>
+        <li>비공개 데이터·서버 API 통신 없이 클라이언트 브라우저에서만 동작합니다.</li>
+      </ul>
+    </section>
+
+    <!-- 광고 슬롯 2: 본문 하단(총 2개 제한 준수) -->
+    <aside class="ad-slot" aria-label="광고 영역">
+      <div class="ad-label">광고</div>
+      <div>승인 후 디스플레이 광고가 표시될 영역 (2/2 · 본문 하단)</div>
+    </aside>
+
+    <footer>
+      <a href="#privacy" id="privacyLink">개인정보처리방침</a>
+      <a href="#contact" id="contactLink">문의</a>
+      <p style="margin-top:6px;">© 2026 Global Meeting Time Planner · 본 도구는 로그인·쿠키·서버 저장 없이 브라우저에서 동작합니다.</p>
+      <p id="footerNote" style="color:#475569;"></p>
+    </footer>
+  </div>
+
+  <script>
+    const CITIES = [
+      { id: "Asia/Seoul", label: "서울 (Seoul)" },
+      { id: "Asia/Tokyo", label: "도쿄 (Tokyo)" },
+      { id: "America/New_York", label: "뉴욕 (New York)" },
+      { id: "America/Los_Angeles", label: "로스앤젤레스 (LA)" },
+      { id: "Europe/London", label: "런던 (London)" },
+      { id: "Europe/Berlin", label: "베를린 (Berlin)" },
+      { id: "Europe/Paris", label: "파리 (Paris)" },
+      { id: "Asia/Singapore", label: "싱가포르 (Singapore)" },
+      { id: "Asia/Kolkata", label: "뭄바이 (Mumbai +5:30)" },
+      { id: "Asia/Kathmandu", label: "카트만두 (Kathmandu +5:45)" },
+      { id: "Asia/Dubai", label: "두바이 (Dubai)" },
+      { id: "Australia/Sydney", label: "시드니 (Sydney)" },
+      { id: "America/Toronto", label: "토론토 (Toronto)" },
+      { id: "Pacific/Auckland", label: "오클랜드 (Auckland)" },
+    ];
+
+    const DEFAULT_SELECTED = ["Asia/Seoul", "Europe/London", "America/New_York"];
+    let selectedCities = [...DEFAULT_SELECTED];
+
+    const dateEl = document.getElementById("meetingDate");
+    const workStartEl = document.getElementById("workStart");
+    const workEndEl = document.getElementById("workEnd");
+    const citySelectEl = document.getElementById("citySelect");
+    const addCityBtn = document.getElementById("addCityBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const shareBtn = document.getElementById("shareBtn");
+    const cityChipsEl = document.getElementById("cityChips");
+    const tableHeadEl = document.getElementById("tableHead");
+    const tableBodyEl = document.getElementById("tableBody");
+    const summaryBoxEl = document.getElementById("summaryBox");
+    const copyMsgEl = document.getElementById("copyMsg");
+    const footerNoteEl = document.getElementById("footerNote");
+
+    function pad(n) { return String(n).padStart(2, "0"); }
+
+    function populateSelectors() {
+      for (let h = 0; h < 24; h++) {
+        const o1 = new Option(`${pad(h)}:00`, h);
+        const o2 = new Option(`${pad(h)}:00`, h);
+        workStartEl.add(o1);
+        workEndEl.add(o2);
+      }
+      workStartEl.value = 9;
+      workEndEl.value = 18;
+      CITIES.forEach((c) => citySelectEl.add(new Option(c.label, c.id)));
+    }
+
+    function getPartsInTz(date, timeZone) {
+      const fmt = new Intl.DateTimeFormat("en-CA", {
+        timeZone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+      });
+      const map = {};
+      fmt.formatToParts(date).forEach((p) => { if (p.type !== "literal") map[p.type] = p.value; });
+      return {
+        year: Number(map.year),
+        month: Number(map.month),
+        day: Number(map.day),
+        hour: Number(map.hour),
+        minute: Number(map.minute),
+      };
+    }
+
+    function getOffsetMinutes(utcDate, timeZone) {
+      const p = getPartsInTz(utcDate, timeZone);
+      const asUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute);
+      return Math.round((asUtc - utcDate.getTime()) / 60000);
+    }
+
+    function findDstTransitionsForDay(y, m, d, timeZone) {
+      // Scan the base local day in 1-minute steps across candidate UTC window (-18h to +42h)
+      // to accurately catch 30-min (Lord Howe) and 45-min (Chatham) DST transitions.
+      const dayStartUtc = Date.UTC(y, m - 1, d, 0, 0, 0) - 18 * 3600000;
+      const dayEndUtc = Date.UTC(y, m - 1, d, 23, 59, 0) + 18 * 3600000;
+      const transitions = [];
+      let prevOff = getOffsetMinutes(new Date(dayStartUtc), timeZone);
+      for (let t = dayStartUtc + 60000; t <= dayEndUtc; t += 60000) {
+        const curOff = getOffsetMinutes(new Date(t), timeZone);
+        if (curOff !== prevOff) {
+          const beforeLocal = getPartsInTz(new Date(t - 60000), timeZone);
+          const afterLocal = getPartsInTz(new Date(t), timeZone);
+          if (curOff > prevOff) {
+            // Spring forward (missing gap): local minutes [beforeLocal+1 .. afterLocal-1] do not exist
+            const startMin = beforeLocal.hour * 60 + beforeLocal.minute + 1;
+            const endMin = afterLocal.hour * 60 + afterLocal.minute - 1;
+            if (afterLocal.year === y && afterLocal.month === m && afterLocal.day === d) {
+              transitions.push({
+                kind: "missing",
+                startMin: Math.max(0, startMin),
+                endMin: Math.min(1439, endMin),
+                fromOff: prevOff,
+                toOff: curOff,
+                utcAt: new Date(t),
+              });
+            }
+          } else {
+            // Fall back (ambiguous fold): local minutes [afterLocal .. afterLocal + (prevOff-curOff) - 1] occur twice
+            const dur = prevOff - curOff;
+            const startMin = afterLocal.hour * 60 + afterLocal.minute;
+            const endMin = startMin + dur - 1;
+            if (afterLocal.year === y && afterLocal.month === m && afterLocal.day === d) {
+              transitions.push({
+                kind: "ambiguous",
+                startMin: Math.max(0, startMin),
+                endMin: Math.min(1439, endMin),
+                fromOff: prevOff,
+                toOff: curOff,
+                utcAt: new Date(t),
+              });
+            }
+          }
+          prevOff = curOff;
+        }
+      }
+      return transitions;
+    }
+
+    function fmtMinRange(s, e) {
+      return `${pad(Math.floor(s / 60))}:${pad(s % 60)}~${pad(Math.floor(e / 60))}:${pad(e % 60)}`;
+    }
+
+    function inspectLocalHourDst(y, m, d, hour, timeZone, dayTransitions) {
+      const hStart = hour * 60;
+      const hEnd = hStart + 59;
+      const hit = dayTransitions.find((tr) => tr.startMin <= hEnd && tr.endMin >= hStart);
+      const utc = zonedHourToUtc(y, m, d, hour, timeZone);
+      if (hit) {
+        return { kind: hit.kind, utc, off: hit.fromOff, altOff: hit.toOff, startMin: hit.startMin, endMin: hit.endMin };
+      }
+      return { kind: "normal", utc, off: getOffsetMinutes(utc, timeZone) };
+    }
+
+    function zonedHourToUtc(y, m, d, hour, timeZone) {
+      const guessUtc = new Date(Date.UTC(y, m - 1, d, hour, 0, 0));
+      const off1 = getOffsetMinutes(guessUtc, timeZone);
+      const refined = new Date(guessUtc.getTime() - off1 * 60000);
+      const off2 = getOffsetMinutes(refined, timeZone);
+      return off2 !== off1 ? new Date(guessUtc.getTime() - off2 * 60000) : refined;
+    }
+
+    function formatOffsetLabel(offsetMin) {
+      const sign = offsetMin >= 0 ? "+" : "-";
+      const abs = Math.abs(offsetMin);
+      return `UTC${sign}${pad(Math.floor(abs / 60))}:${pad(abs % 60)}`;
+    }
+
+    function dayDiff(baseY, baseM, baseD, targetP) {
+      const t1 = Date.UTC(baseY, baseM - 1, baseD);
+      const t2 = Date.UTC(targetP.year, targetP.month - 1, targetP.day);
+      return Math.round((t2 - t1) / 86400000);
+    }
+
+    function cityLabel(id) {
+      const found = CITIES.find((c) => c.id === id);
+      return found ? found.label : id;
+    }
+
+    function loadFromHash() {
+      if (!location.hash || location.hash.length < 2) return;
+      const params = new URLSearchParams(location.hash.slice(1));
+      const tz = params.get("tz");
+      if (tz) {
+        const valid = tz.split(",").filter((id) => CITIES.some((c) => c.id === id)).slice(0, 6);
+        if (valid.length >= 1) selectedCities = valid;
+      }
+      const d = params.get("date");
+      if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) dateEl.value = d;
+      const s = Number(params.get("start"));
+      const e = Number(params.get("end"));
+      if (Number.isInteger(s) && s >= 0 && s < 24) workStartEl.value = s;
+      if (Number.isInteger(e) && e >= 0 && e < 24) workEndEl.value = e;
+    }
+
+    function buildShareHash() {
+      const params = new URLSearchParams({
+        tz: selectedCities.join(","),
+        date: dateEl.value,
+        start: workStartEl.value,
+        end: workEndEl.value,
+      });
+      return `#${params.toString()}`;
+    }
+
+    function renderChips() {
+      cityChipsEl.innerHTML = "";
+      selectedCities.forEach((id, idx) => {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.textContent = idx === 0 ? `기준 · ${cityLabel(id)}` : cityLabel(id);
+        if (selectedCities.length > 1) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.setAttribute("aria-label", `${cityLabel(id)} 제거`);
+          btn.textContent = "×";
+          btn.onclick = () => {
+            selectedCities = selectedCities.filter((c) => c !== id);
+            render();
+          };
+          chip.appendChild(btn);
+        }
+        cityChipsEl.appendChild(chip);
+      });
+    }
+
+    function render() {
+      renderChips();
+      const [y, m, d] = dateEl.value.split("-").map(Number);
+      const start = Number(workStartEl.value);
+      const end = Number(workEndEl.value);
+      const baseTz = selectedCities[0];
+      const baseNoon = zonedHourToUtc(y, m, d, 12, baseTz);
+
+      tableHeadEl.innerHTML = "";
+      const headRow = document.createElement("tr");
+      selectedCities.forEach((tz) => {
+        const th = document.createElement("th");
+        const off = formatOffsetLabel(getOffsetMinutes(baseNoon, tz));
+        th.textContent = `${cityLabel(tz)} (${off})`;
+        headRow.appendChild(th);
+      });
+      tableHeadEl.appendChild(headRow);
+
+      tableBodyEl.innerHTML = "";
+      const bestHours = [];
+      const dayTransitions = findDstTransitionsForDay(y, m, d, baseTz);
+      const dstNotices = dayTransitions.map((tr) => {
+        const rangeStr = fmtMinRange(tr.startMin, tr.endMin);
+        const city = cityLabel(baseTz).split(" ")[0];
+        if (tr.kind === "missing") {
+          return `${city} ${rangeStr}는 서머타임 시작(점프)으로 없는 시각입니다. (${formatOffsetLabel(tr.toOff)} 기준으로 환산)`;
+        }
+        return `${city} ${rangeStr}는 서머타임 종료(중복) 시각입니다. (${formatOffsetLabel(tr.fromOff)} 첫 번째 시각으로 해석 · 두 번째는 ${formatOffsetLabel(tr.toOff)})`;
+      });
+      for (let h = 0; h < 24; h++) {
+        const info = inspectLocalHourDst(y, m, d, h, baseTz, dayTransitions);
+        const utc = info.utc;
+        const tr = document.createElement("tr");
+        let allWork = true;
+        let allNear = true;
+        let rowSummary = [];
+
+        selectedCities.forEach((tz, idx) => {
+          const p = getPartsInTz(utc, tz);
+          const dd = dayDiff(y, m, d, p);
+          const ddLabel = dd === 0 ? "" : dd > 0 ? ` (+${dd}일)` : ` (${dd}일)`;
+          const inWork = p.hour >= start && p.hour < end;
+          const inNear = p.hour >= Math.max(0, start - 2) && p.hour < Math.min(24, end + 2);
+          if (!inWork) allWork = false;
+          if (!inNear) allNear = false;
+
+          const td = document.createElement("td");
+          td.className = `hour-cell ${inWork ? "status-best" : inNear ? "status-ok" : "status-off"}`;
+          let suffix = ddLabel;
+          if (idx === 0 && info.kind === "missing") suffix += ` [없는 구간 ${fmtMinRange(info.startMin, info.endMin)}]`;
+          if (idx === 0 && info.kind === "ambiguous") suffix += ` [중복·${formatOffsetLabel(info.off)}/${formatOffsetLabel(info.altOff)}]`;
+          td.textContent = `${pad(p.hour)}:${pad(p.minute)}${suffix}`;
+          tr.appendChild(td);
+          rowSummary.push(`${cityLabel(tz).split(" ")[0]} ${pad(p.hour)}:${pad(p.minute)}`);
+        });
+
+        if (allWork) bestHours.push(rowSummary.join(" / "));
+        tableBodyEl.appendChild(tr);
+      }
+
+      const dstHtml = dstNotices.length > 0
+        ? `<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;font-size:13px;"><strong>서머타임(DST) 안내:</strong><br>${dstNotices.join("<br>")}</div>`
+        : "";
+      if (bestHours.length > 0) {
+        summaryBoxEl.innerHTML = `<strong>추천 미팅 시간대 (${bestHours.length}개):</strong> ${bestHours.slice(0, 3).join(" · ")}${bestHours.length > 3 ? " 외" : ""}${dstHtml}`;
+      } else {
+        summaryBoxEl.innerHTML = `<strong>모든 도시 업무 시간이 겹치는 시각이 없습니다.</strong> 노란색(전후 2시간) 구간을 참고해 번갈아 조율해 보세요.${dstHtml}`;
+      }
+      history.replaceState(null, "", buildShareHash());
+    }
+
+    addCityBtn.onclick = () => {
+      const id = citySelectEl.value;
+      if (selectedCities.includes(id)) {
+        copyMsgEl.textContent = "이미 추가된 도시입니다.";
+        return;
+      }
+      if (selectedCities.length >= 6) {
+        copyMsgEl.textContent = "최대 6개 도시까지 비교할 수 있습니다.";
+        return;
+      }
+      selectedCities.push(id);
+      copyMsgEl.textContent = "";
+      render();
+    };
+
+    resetBtn.onclick = () => {
+      selectedCities = [...DEFAULT_SELECTED];
+      dateEl.value = "2026-12-23";
+      workStartEl.value = 9;
+      workEndEl.value = 18;
+      copyMsgEl.textContent = "";
+      render();
+    };
+
+    shareBtn.onclick = async () => {
+      const shareUrl = `${location.origin}${location.pathname}${buildShareHash()}`;
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        copyMsgEl.textContent = "공유 링크가 복사되었습니다. (도시·날짜·업무 시간만 포함)";
+      } catch {
+        copyMsgEl.textContent = "주소창 링크를 그대로 복사해 공유해 주세요.";
+      }
+    };
+
+    document.getElementById("privacyLink").onclick = (e) => {
+      e.preventDefault();
+      footerNoteEl.textContent = "개인정보처리방침: 본 도구는 입력값(도시·날짜)을 서버로 전송하거나 저장하지 않으며, 로그인·쿠키를 사용하지 않습니다.";
+    };
+    document.getElementById("contactLink").onclick = (e) => {
+      e.preventDefault();
+      footerNoteEl.textContent = "문의: 서비스 공개 승인 시 공식 문의 이메일을 연결할 예정입니다.";
+    };
+
+    [dateEl, workStartEl, workEndEl].forEach((el) => el.addEventListener("change", render));
+    populateSelectors();
+    loadFromHash();
+    render();
+  </script>
+</body>
+</html>
