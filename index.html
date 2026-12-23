@@ -84,7 +84,7 @@
     }
     input, select, button {
       width: 100%;
-      min-height: 40px;
+      min-height: 44px;
       border-radius: 8px;
       border: 1px solid var(--border);
       padding: 8px 10px;
@@ -126,24 +126,29 @@
     .chip {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 2px;
       background: var(--accent-soft);
       color: #1e3a8a;
-      padding: 5px 10px;
+      padding: 0 4px 0 14px;
       border-radius: 999px;
       font-size: 0.84rem;
       font-weight: 600;
+      min-height: 44px;
     }
     .chip button {
-      width: 20px;
-      min-height: 20px;
+      width: 44px;
+      min-width: 44px;
+      height: 44px;
+      min-height: 44px;
       padding: 0;
       border: none;
+      border-radius: 999px;
       background: transparent;
       color: #1e3a8a;
       cursor: pointer;
       font-weight: 700;
       line-height: 1;
+      font-size: 1.1rem;
     }
     .table-wrap {
       overflow-x: auto;
@@ -170,6 +175,22 @@
     td.hour-cell {
       font-variant-numeric: tabular-nums;
       border-radius: 4px;
+    }
+    tr.gap-row td {
+      background: #eef2f7;
+      color: #64748b;
+      border-top: 1px dashed #94a3b8;
+      border-bottom: 1px dashed #94a3b8;
+      font-style: italic;
+      font-size: 0.8rem;
+    }
+    tr.gap-row td.gap-cell {
+      color: #475569;
+      font-weight: 700;
+    }
+    tr.gap-row td.gap-other {
+      color: #94a3b8;
+      font-weight: 400;
     }
     .status-best { background: var(--best-bg); color: var(--best-text); font-weight: 700; }
     .status-ok { background: var(--ok-bg); color: var(--ok-text); }
@@ -316,7 +337,8 @@
       <h2>사용법</h2>
       <ul>
         <li><strong>기준 날짜</strong>를 선택하면 첫 번째 도시의 해당 날짜 0시~23시를 기준으로 나머지 도시의 시각과 날짜 변경(<code>+1일</code>, <code>-1일</code>)을 자동 계산합니다.</li>
-        <li><strong>도시 추가</strong>로 서울·뉴욕·런던뿐 아니라 30분/45분 오프셋 도시(뭄바이 <code>+05:30</code>, 카트만두 <code>+05:45</code>)까지 최대 6개 도시를 비교할 수 있습니다.</li>
+        <li><strong>도시 추가</strong>로 서울·뉴욕·런던뿐 아니라 30분/45분 오프셋 도시(뭄바이 <code>+05:30</code>, 카트만두 <code>+05:45</code>, 로드하우, 채텀)까지 최대 6개 도시를 비교할 수 있습니다.</li>
+        <li><strong>서머타임(DST) 전환일</strong>에는 기준 도시의 실제 UTC 시간대를 한 시간 단위로 순회합니다. 봄 시작일에는 없는 시각 구간을 회색 점선 안내 행(<code>— [없는 구간 02:00~02:59]</code>)으로 표시하고 다른 도시 칸은 <code>해당 없음</code>으로 두며, 가을 종료일에는 겹치는 시각을 <code>01:00 [1차·UTC-04:00]</code> / <code>01:00 [2차·UTC-05:00]</code>처럼 두 행으로 표시합니다.</li>
         <li><strong>공유 링크 복사</strong>를 누르면 도시 IANA 코드·날짜·업무 시간 범위만 URL 해시(<code>#...</code>)에 담겨 복사됩니다. 서버 저장이나 로그인은 사용하지 않습니다.</li>
       </ul>
 
@@ -326,7 +348,7 @@
       <h2>자주 묻는 질문 (FAQ)</h2>
       <dl class="faq">
         <dt>Q. 서머타임(DST) 전환일에도 정확한가요?</dt>
-        <dd>네. 숫자 오프셋(+9, -5)을 고정 저장하지 않고 <code>Asia/Seoul</code>, <code>America/New_York</code> 같은 IANA 표준 시간대 이름을 사용해 브라우저 내장 시간대 데이터(<code>tzdata</code>)로 날짜별 시각을 다시 계산합니다.</dd>
+        <dd>네. 숫자 오프셋(+9, -5)을 고정 저장하지 않고 <code>Asia/Seoul</code>, <code>America/New_York</code> 같은 IANA 표준 시간대 이름을 사용해 브라우저 내장 시간대 데이터(<code>tzdata</code>)로 날짜별 시각을 다시 계산합니다. 봄 시작일(예: 뉴욕 2027-03-14)은 존재하는 시각 23행과 없는 구간 안내 1행, 가을 종료일(예: 뉴욕 2027-11-07)은 중복 시각을 포함한 25행으로 표시되며, 30분(로드하우)·45분(채텀) 전환도 실제 전환 지점을 분 단위로 스캔해 반영합니다.</dd>
         <dt>Q. 공유 링크에 개인정보가 들어가나요?</dt>
         <dd>아니요. URL 해시에 도시 ID 목록, 날짜, 업무 시작·종료 시각 숫자만 포함하며 이름·이메일·IP·쿠키는 저장하거나 전송하지 않습니다.</dd>
         <dt>Q. 뭄바이(+05:30), 카트만두(+05:45)처럼 30분·45분 시차도 되나요?</dt>
@@ -369,6 +391,8 @@
       { id: "Asia/Kathmandu", label: "카트만두 (Kathmandu +5:45)" },
       { id: "Asia/Dubai", label: "두바이 (Dubai)" },
       { id: "Australia/Sydney", label: "시드니 (Sydney)" },
+      { id: "Australia/Lord_Howe", label: "로드하우 (Lord Howe)" },
+      { id: "Pacific/Chatham", label: "채텀 (Chatham)" },
       { id: "America/Toronto", label: "토론토 (Toronto)" },
       { id: "Pacific/Auckland", label: "오클랜드 (Auckland)" },
     ];
@@ -431,67 +455,94 @@
       return Math.round((asUtc - utcDate.getTime()) / 60000);
     }
 
-    function findDstTransitionsForDay(y, m, d, timeZone) {
-      // Scan the base local day in 1-minute steps across candidate UTC window (-18h to +42h)
-      // to accurately catch 30-min (Lord Howe) and 45-min (Chatham) DST transitions.
-      const dayStartUtc = Date.UTC(y, m - 1, d, 0, 0, 0) - 18 * 3600000;
-      const dayEndUtc = Date.UTC(y, m - 1, d, 23, 59, 0) + 18 * 3600000;
+    function localDateNum(utcMs, timeZone) {
+      const p = getPartsInTz(new Date(utcMs), timeZone);
+      return p.year * 10000 + p.month * 100 + p.day;
+    }
+
+    function findLocalDayStartUtc(y, m, d, timeZone) {
+      // First UTC instant whose local calendar date in timeZone is y-m-d (minute precision).
+      const target = y * 10000 + m * 100 + d;
+      let lo = Math.floor((Date.UTC(y, m - 1, d) - 30 * 3600000) / 60000);
+      let hi = Math.ceil((Date.UTC(y, m - 1, d) + 30 * 3600000) / 60000);
+      while (lo < hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        if (localDateNum(mid * 60000, timeZone) >= target) hi = mid;
+        else lo = mid + 1;
+      }
+      return lo * 60000;
+    }
+
+    function findDayTransitions(startUtc, endUtc, y, m, d, timeZone) {
+      // Scan every real minute of the base city's local day [startUtc, endUtc)
+      // to catch whole-hour, 30-minute (Lord Howe) and 45-minute (Chatham) transitions.
+      const target = y * 10000 + m * 100 + d;
       const transitions = [];
-      let prevOff = getOffsetMinutes(new Date(dayStartUtc), timeZone);
-      for (let t = dayStartUtc + 60000; t <= dayEndUtc; t += 60000) {
+      let prevOff = getOffsetMinutes(new Date(startUtc - 60000), timeZone);
+      for (let t = startUtc; t < endUtc; t += 60000) {
         const curOff = getOffsetMinutes(new Date(t), timeZone);
-        if (curOff !== prevOff) {
-          const beforeLocal = getPartsInTz(new Date(t - 60000), timeZone);
-          const afterLocal = getPartsInTz(new Date(t), timeZone);
-          if (curOff > prevOff) {
-            // Spring forward (missing gap): local minutes [beforeLocal+1 .. afterLocal-1] do not exist
-            const startMin = beforeLocal.hour * 60 + beforeLocal.minute + 1;
-            const endMin = afterLocal.hour * 60 + afterLocal.minute - 1;
-            if (afterLocal.year === y && afterLocal.month === m && afterLocal.day === d) {
-              transitions.push({
-                kind: "missing",
-                startMin: Math.max(0, startMin),
-                endMin: Math.min(1439, endMin),
-                fromOff: prevOff,
-                toOff: curOff,
-                utcAt: new Date(t),
-              });
-            }
-          } else {
-            // Fall back (ambiguous fold): local minutes [afterLocal .. afterLocal + (prevOff-curOff) - 1] occur twice
+        if (curOff === prevOff) continue;
+        const before = getPartsInTz(new Date(t - 60000), timeZone);
+        const after = getPartsInTz(new Date(t), timeZone);
+        if (curOff > prevOff) {
+          // Spring forward: local time jumps over [startMin .. endMin]
+          const beforeDate = before.year * 10000 + before.month * 100 + before.day;
+          const afterDate = after.year * 10000 + after.month * 100 + after.day;
+          const startMin = beforeDate === target ? before.hour * 60 + before.minute + 1 : 0;
+          const endMin = afterDate === target ? after.hour * 60 + after.minute - 1 : 1439;
+          transitions.push({
+            kind: "missing",
+            startMin: Math.max(0, Math.min(1439, startMin)),
+            endMin: Math.max(0, Math.min(1439, endMin)),
+            fromOff: prevOff,
+            toOff: curOff,
+            utcAt: t,
+          });
+        } else {
+          // Fall back: local time [startMin .. startMin + (prevOff-curOff) - 1] appears twice
+          const afterDate = after.year * 10000 + after.month * 100 + after.day;
+          if (afterDate === target) {
             const dur = prevOff - curOff;
-            const startMin = afterLocal.hour * 60 + afterLocal.minute;
-            const endMin = startMin + dur - 1;
-            if (afterLocal.year === y && afterLocal.month === m && afterLocal.day === d) {
-              transitions.push({
-                kind: "ambiguous",
-                startMin: Math.max(0, startMin),
-                endMin: Math.min(1439, endMin),
-                fromOff: prevOff,
-                toOff: curOff,
-                utcAt: new Date(t),
-              });
-            }
+            const startMin = after.hour * 60 + after.minute;
+            transitions.push({
+              kind: "ambiguous",
+              startMin: Math.max(0, Math.min(1439, startMin)),
+              endMin: Math.max(0, Math.min(1439, startMin + dur - 1)),
+              fromOff: prevOff,
+              toOff: curOff,
+              utcAt: t,
+            });
           }
-          prevOff = curOff;
         }
+        prevOff = curOff;
       }
       return transitions;
     }
 
-    function fmtMinRange(s, e) {
-      return `${pad(Math.floor(s / 60))}:${pad(s % 60)}~${pad(Math.floor(e / 60))}:${pad(e % 60)}`;
+    function buildTimeline(y, m, d, baseTz) {
+      // Iterate the real UTC hours between local midnight and next local midnight:
+      // 23 rows on a spring-forward day, 24 on a normal day, 25 on a fall-back day.
+      const startUtc = findLocalDayStartUtc(y, m, d, baseTz);
+      const nxt = new Date(Date.UTC(y, m - 1, d + 1));
+      const endUtc = findLocalDayStartUtc(nxt.getUTCFullYear(), nxt.getUTCMonth() + 1, nxt.getUTCDate(), baseTz);
+      const transitions = findDayTransitions(startUtc, endUtc, y, m, d, baseTz);
+      const rows = [];
+      for (let t = startUtc; t < endUtc; t += 3600000) {
+        const p = getPartsInTz(new Date(t), baseTz);
+        rows.push({ kind: "time", utc: t, localMin: p.hour * 60 + p.minute });
+      }
+      // Insert a dedicated grey/dashed notice row for each missing (spring-forward) gap,
+      // never overlapping a neighbouring real time label.
+      transitions.filter((tr) => tr.kind === "missing").forEach((tr) => {
+        let idx = rows.findIndex((r) => r.kind === "time" && r.localMin > tr.endMin);
+        if (idx === -1) idx = rows.length;
+        rows.splice(idx, 0, { kind: "missing", startMin: tr.startMin, endMin: tr.endMin, fromOff: tr.fromOff, toOff: tr.toOff });
+      });
+      return { rows, transitions, startUtc, endUtc };
     }
 
-    function inspectLocalHourDst(y, m, d, hour, timeZone, dayTransitions) {
-      const hStart = hour * 60;
-      const hEnd = hStart + 59;
-      const hit = dayTransitions.find((tr) => tr.startMin <= hEnd && tr.endMin >= hStart);
-      const utc = zonedHourToUtc(y, m, d, hour, timeZone);
-      if (hit) {
-        return { kind: hit.kind, utc, off: hit.fromOff, altOff: hit.toOff, startMin: hit.startMin, endMin: hit.endMin };
-      }
-      return { kind: "normal", utc, off: getOffsetMinutes(utc, timeZone) };
+    function fmtMinRange(s, e) {
+      return `${pad(Math.floor(s / 60))}:${pad(s % 60)}~${pad(Math.floor(e / 60))}:${pad(e % 60)}`;
     }
 
     function zonedHourToUtc(y, m, d, hour, timeZone) {
@@ -586,37 +637,56 @@
 
       tableBodyEl.innerHTML = "";
       const bestHours = [];
-      const dayTransitions = findDstTransitionsForDay(y, m, d, baseTz);
-      const dstNotices = dayTransitions.map((tr) => {
+      const timeline = buildTimeline(y, m, d, baseTz);
+      const dstNotices = timeline.transitions.map((tr) => {
         const rangeStr = fmtMinRange(tr.startMin, tr.endMin);
         const city = cityLabel(baseTz).split(" ")[0];
         if (tr.kind === "missing") {
-          return `${city} ${rangeStr}는 서머타임 시작(점프)으로 없는 시각입니다. (${formatOffsetLabel(tr.toOff)} 기준으로 환산)`;
+          return `${city} ${rangeStr}는 서머타임 시작(점프)으로 없는 시각입니다. (별도 안내 행으로 표시 · ${formatOffsetLabel(tr.toOff)} 기준으로 환산)`;
         }
-        return `${city} ${rangeStr}는 서머타임 종료(중복) 시각입니다. (${formatOffsetLabel(tr.fromOff)} 첫 번째 시각으로 해석 · 두 번째는 ${formatOffsetLabel(tr.toOff)})`;
+        return `${city} ${rangeStr}는 서머타임 종료(중복) 시각입니다. (1차 ${formatOffsetLabel(tr.fromOff)} → 2차 ${formatOffsetLabel(tr.toOff)} 순서로 두 행에 표시)`;
       });
-      for (let h = 0; h < 24; h++) {
-        const info = inspectLocalHourDst(y, m, d, h, baseTz, dayTransitions);
-        const utc = info.utc;
+      timeline.rows.forEach((row) => {
         const tr = document.createElement("tr");
+
+        if (row.kind === "missing") {
+          tr.className = "gap-row";
+          selectedCities.forEach((tz, idx) => {
+            const td = document.createElement("td");
+            td.className = idx === 0 ? "gap-cell" : "gap-cell gap-other";
+            td.textContent = idx === 0
+              ? `— [없는 구간 ${fmtMinRange(row.startMin, row.endMin)}]`
+              : "해당 없음";
+            tr.appendChild(td);
+          });
+          tableBodyEl.appendChild(tr);
+          return;
+        }
+
+        const utc = row.utc;
         let allWork = true;
-        let allNear = true;
-        let rowSummary = [];
+        const rowSummary = [];
 
         selectedCities.forEach((tz, idx) => {
-          const p = getPartsInTz(utc, tz);
+          const p = getPartsInTz(new Date(utc), tz);
           const dd = dayDiff(y, m, d, p);
           const ddLabel = dd === 0 ? "" : dd > 0 ? ` (+${dd}일)` : ` (${dd}일)`;
           const inWork = p.hour >= start && p.hour < end;
           const inNear = p.hour >= Math.max(0, start - 2) && p.hour < Math.min(24, end + 2);
           if (!inWork) allWork = false;
-          if (!inNear) allNear = false;
 
           const td = document.createElement("td");
           td.className = `hour-cell ${inWork ? "status-best" : inNear ? "status-ok" : "status-off"}`;
           let suffix = ddLabel;
-          if (idx === 0 && info.kind === "missing") suffix += ` [없는 구간 ${fmtMinRange(info.startMin, info.endMin)}]`;
-          if (idx === 0 && info.kind === "ambiguous") suffix += ` [중복·${formatOffsetLabel(info.off)}/${formatOffsetLabel(info.altOff)}]`;
+          if (idx === 0) {
+            const off = getOffsetMinutes(new Date(utc), baseTz);
+            const amb = timeline.transitions.find((t2) =>
+              t2.kind === "ambiguous" && row.localMin >= t2.startMin && row.localMin <= t2.endMin);
+            if (amb) {
+              if (off === amb.fromOff) suffix += ` [1차·${formatOffsetLabel(off)}]`;
+              else if (off === amb.toOff) suffix += ` [2차·${formatOffsetLabel(off)}]`;
+            }
+          }
           td.textContent = `${pad(p.hour)}:${pad(p.minute)}${suffix}`;
           tr.appendChild(td);
           rowSummary.push(`${cityLabel(tz).split(" ")[0]} ${pad(p.hour)}:${pad(p.minute)}`);
@@ -624,7 +694,7 @@
 
         if (allWork) bestHours.push(rowSummary.join(" / "));
         tableBodyEl.appendChild(tr);
-      }
+      });
 
       const dstHtml = dstNotices.length > 0
         ? `<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;font-size:13px;"><strong>서머타임(DST) 안내:</strong><br>${dstNotices.join("<br>")}</div>`
